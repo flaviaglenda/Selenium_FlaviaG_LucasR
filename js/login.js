@@ -1,3 +1,4 @@
+// Flávia Glenda e Lucas Randal
 let antesScrollTop = 0;
 navbar = document.getElementById("header");
 window.addEventListener("scroll", function(){

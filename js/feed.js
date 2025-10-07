@@ -1,3 +1,4 @@
+// Flávia Glenda e Lucas Randal
 document.addEventListener("DOMContentLoaded", () => {
     const userBtn = document.getElementById("user-btn");
     const modal = document.getElementById("user-modal");

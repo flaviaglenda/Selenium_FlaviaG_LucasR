@@ -1,3 +1,4 @@
+<!-- Flávia Glenda e Lucas Randal -->
 <?php
 session_start();
 session_unset();
