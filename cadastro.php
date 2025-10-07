@@ -2,6 +2,8 @@
 include 'conexao.php';
 session_start();
 
+$cadastroSucesso = false; // flag pra saber se o cadastro funcionou
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $nome = $_POST["nome"];
     $email = $_POST["email"];
@@ -13,11 +15,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $stmt = $conexao->prepare($sql_insercao);
     $stmt->bind_param("sss", $nome, $email, $senha_hashed);
 
-
     if ($stmt->execute()) {
-        header("Location: login.php");
+        $cadastroSucesso = true; // sucesso!
     } else {
-        echo "Erro ao cadastrar usuário: " . $conexao->error;
+        echo "<script>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro!',
+                    text: 'Erro ao cadastrar usuário: " . addslashes($conexao->error) . "',
+                    confirmButtonColor: '#3085d6'
+                });
+              </script>";
     }
 
     $stmt->close();
@@ -34,13 +42,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <title>HostCenter - Cadastrar</title>
     <link rel="shortcut icon" href="img/hostcenter-icon.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Reem+Kufi:wght@400..700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/login.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body class="body-cadastro">
@@ -53,13 +59,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <form action="" method="POST">
                 <h1>Cadastre-se</h1>
                 <label for="nome">Nome</label>
-                <input class="inserir" type="text" name="nome">
+                <input class="inserir" type="text" name="nome" required>
 
                 <label for="email">Email</label>
-                <input class="inserir" type="email" name="email">
+                <input class="inserir" type="email" name="email" required>
 
                 <label for="senha">Senha</label>
-                <input class="inserir" id="senha-campo" type="password" name="senha">
+                <input class="inserir" id="senha-campo" type="password" name="senha" required>
                 <div id='mostrar2'>
                     <input type='checkbox' onclick='mostrarSenha()'> Mostrar senha
                 </div>
@@ -70,15 +76,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </form>
         </div>
     </section>
+
     <script>
         function mostrarSenha() {
             var x = document.getElementById("senha-campo");
-            if (x.type === "password") {
-                x.type = "text";
-            } else {
-                x.type = "password";
-            }
+            x.type = (x.type === "password") ? "text" : "password";
         }
+
+        <?php if ($cadastroSucesso): ?>
+            Swal.fire({
+                icon: 'success',
+                title: 'Cadastro realizado!',
+                text: 'Seu cadastro foi concluído com sucesso!',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'Ir para o login'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "login.php";
+                }
+            });
+        <?php endif; ?>
     </script>
 </body>
 
